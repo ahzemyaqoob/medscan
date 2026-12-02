@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Doctor approvals{% endblock %}
+{% block content %}
+{# P14, wireframe W6 (Figure 4.11), US-23: check the licence number before approval; no medical data (D21) #}
+<div class="page-head">
+  <div>
+    <h1>Doctor approvals</h1>
+    <p class="lead-line">Check each licence number in the national register before approving. Who decided, and when, is stored.</p>
+  </div>
+</div>
+{% if doctors %}
+  <div class="panel panel-flush">
+    <table class="table table-ms table-wide">
+      <caption class="visually-hidden">Doctor registrations waiting for approval</caption>
+      <thead><tr><th scope="col">Name</th><th scope="col">E-mail</th><th scope="col">Licence number</th><th scope="col">Registered</th><th scope="col"><span class="visually-hidden">Decision</span></th></tr></thead>
+      <tbody>
+      {% for d in doctors %}
+        <tr>
+          <td class="cell-strong" data-label="Name">{{ d.full_name }}</td>
+          <td data-label="E-mail">{{ d.email }}</td>
+          <td class="num cell-strong" data-label="Licence number">{{ d.licence_number }}</td>
+          <td class="num" data-label="Registered">{{ d.created_at|localtime }}</td>
+          <td class="actions">
+            <form method="post" action="{{ url_for('admin.decide', user_id=d.id, action='approve') }}">
+              {{ form.hidden_tag() }}<button class="btn btn-sm btn-success" type="submit">Approve</button>
+            </form>
+            {# rejecting cannot be undone (Table 3.3), so it asks for confirmation (NFR-11) #}
+            <form method="post" action="{{ url_for('admin.decide', user_id=d.id, action='reject') }}"
+                  data-confirm-title="Reject this registration?" data-confirm-ok="Reject registration" data-confirm-danger
+                  data-confirm="{{ d.full_name }} will not be able to log in. A rejected registration cannot be undone.">
+              {{ form.hidden_tag() }}<button class="btn btn-sm btn-outline-danger" type="submit">Reject</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty">
+    <h2>Nothing to approve</h2>
+    <p>No doctor registrations are waiting. New registrations appear here and in the user list with the status <em>Pending</em>.</p>
+  </div>
+{% endif %}
+{% endblock %}

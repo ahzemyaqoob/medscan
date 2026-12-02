@@ -1,0 +1,10 @@
+role,full_name,email,password,licence_number,state
+admin,Inga Vaitkutė,inga@medscan-test.lt,Admin-demo-2026,,active
+patient,Rūta Petraitė,ruta@medscan-test.lt,Patient-demo-2026,,active
+patient,Jonas Jonaitis,jonas@medscan-test.lt,Patient-demo-2026,,active
+patient,Milda Stankevičienė,milda@medscan-test.lt,Patient-demo-2026,,active
+patient,Paulius Mockus,paulius@medscan-test.lt,Patient-demo-2026,,deactivated
+doctor,Tomas Kazlauskas,tomas@medscan-test.lt,Doctor-demo-2026,LT-12345,active
+doctor,Laura Petrauskienė,laura@medscan-test.lt,Doctor-demo-2026,LT-23456,active
+doctor,Asta Jonaitė,asta@medscan-test.lt,Doctor-demo-2026,LT-34567,pending
+doctor,Karolis Rimkus,karolis@medscan-test.lt,Doctor-demo-2026,LT-45678,rejected

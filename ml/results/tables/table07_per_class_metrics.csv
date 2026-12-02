@@ -1,0 +1,16 @@
+model,class,precision,recall,f1,support,auc
+ResNet-50,Bacterial Pneumonia,0.8567,0.6644,0.7484,432,0.9561
+ResNet-50,COVID-19,0.9219,0.9568,0.939,185,0.9983
+ResNet-50,Emphysema,0.9775,0.9802,0.9788,354,0.9997
+ResNet-50,Normal,0.9557,0.9707,0.9631,444,0.9979
+ResNet-50,Viral Pneumonia,0.5701,0.7657,0.6536,239,0.9298
+EfficientNet-B0,Bacterial Pneumonia,0.8267,0.7176,0.7683,432,0.9564
+EfficientNet-B0,COVID-19,0.9556,0.9297,0.9425,185,0.9973
+EfficientNet-B0,Emphysema,0.9643,0.9915,0.9777,354,0.9995
+EfficientNet-B0,Normal,0.9379,0.9865,0.9616,444,0.9984
+EfficientNet-B0,Viral Pneumonia,0.5858,0.6569,0.6193,239,0.9273
+ConvNeXt-Tiny,Bacterial Pneumonia,0.8273,0.7431,0.7829,432,0.9607
+ConvNeXt-Tiny,COVID-19,0.9529,0.9838,0.9681,185,0.9989
+ConvNeXt-Tiny,Emphysema,0.9915,0.9859,0.9887,354,0.9998
+ConvNeXt-Tiny,Normal,0.9384,0.9955,0.9661,444,0.9988
+ConvNeXt-Tiny,Viral Pneumonia,0.619,0.6527,0.6354,239,0.9342

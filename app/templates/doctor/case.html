@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% from "_macros.html" import overdue_flag, urgency_badge %}
+{% block title %}Case #{{ case.id }}{% endblock %}
+{% block content %}
+{# P12, wireframe W5 (Figure 4.10), US-15 - US-19, US-22.
+   Any doctor may VIEW the case; only the assigned doctor sees the result form (R3) and can release it (R4).
+   The diagnosis is not pre-filled (D39); "Other finding" needs notes (D44). The Grad-CAM heat-map (US-17, D100,
+   D101) lies over the X-ray, is off at first, and has an on/off switch and an opacity slider (medscan.js). #}
+{% set mine = case.assigned_doctor_id == current_user.id %}
+{% set has_heatmap = case.prediction and case.prediction.heatmap_filename %}
+{% set back = ('doctor.completed', 'Completed') if case.status == 'completed' else ('doctor.queue', 'Review queue') %}
+<a class="back-link" href="{{ url_for(back[0]) }}">‹ {{ back[1] }}</a>
+<div class="page-head case-head">
+  <div>
+    <div class="case-title">
+      <h1>Case #{{ case.id }}</h1>
+      {{ urgency_badge(case, with_reason=True) }}
+      {% if case.status == 'under_review' %}
+        <span class="status {{ 'status-progress' if mine else 'status-neutral' }}">{{ 'Under review – assigned to you' if mine else 'Under review by Dr ' ~ case.assigned_doctor.full_name }}</span>
+      {% elif case.status in ('ai_screened', 'ai_failed') %}<span class="status status-waiting">Waiting for review</span>
+      {% elif case.status == 'completed' %}<span class="status status-done">Completed</span>
+      {% elif case.status == 'cancelled' %}<span class="status status-stopped">Cancelled</span>
+      {% else %}<span class="status status-neutral">Pre-screening</span>{% endif %}
+    </div>
+    <dl class="case-meta">
+      <div><dt>Patient</dt><dd>{{ case.patient.full_name }}</dd></div>
+      <div><dt>Uploaded</dt><dd class="num">{{ case.submitted_at|localtime }}</dd></div>
+      {% if case.status == 'completed' %}
+        <div><dt>Result after</dt><dd class="num">{{ case.submitted_at|waited(case.completed_at) }}</dd></div>
+      {% elif case.status != 'cancelled' %}
+        <div><dt>Waiting</dt><dd class="num">{{ case.submitted_at|waited }}{% if case is overdue %} {{ overdue_flag(case) }}{% endif %}</dd></div>
+      {% endif %}
+    </dl>
+  </div>
+</div>
+
+{% if case.status == 'cancelled' %}
+  <div class="alert alert-secondary">The patient cancelled this case on {{ case.cancelled_at|localtime }}. The image and the AI result were deleted.</div>
+{% else %}
+<div class="review-grid">
+  <figure class="lightbox m-0">
+    <div class="lightbox-frame lightbox-tall">
+      <div class="xray-stack">
+        <img id="xray-image" src="{{ url_for('doctor.case_image', case_id=case.id) }}" alt="Chest X-ray of case #{{ case.id }}">
+        {% if has_heatmap %}
+          {# decorative overlay: the switch below says what it is. Hidden until the doctor turns it on. #}
+          <img id="heatmap-layer" class="heatmap-layer" src="{{ url_for('doctor.case_heatmap', case_id=case.id) }}" alt="" hidden>
+        {% endif %}
+      </div>
+    </div>
+    <figcaption class="lightbox-caption"><strong>X-ray</strong><span>Open the image in a new tab to see it at full size:
+      <a class="lightbox-link" href="{{ url_for('doctor.case_image', case_id=case.id) }}" target="_blank" rel="noopener">full size</a></span></figcaption>
+    {% if has_heatmap %}
+      <div class="heatmap-controls" data-heatmap-controls role="group" aria-labelledby="heatmap-title">
+        <p class="heatmap-title" id="heatmap-title">Grad-CAM heat-map <span>(AI explanation)</span></p>
+        <div class="heatmap-row">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="heatmap-toggle" aria-controls="heatmap-layer">
+            <label class="form-check-label" for="heatmap-toggle">Show the heat-map over the X-ray</label>
+          </div>
+          <div class="heatmap-opacity">
+            <label for="heatmap-opacity">Opacity</label>
+            <input type="range" id="heatmap-opacity" min="10" max="100" step="5" value="45" disabled aria-describedby="heatmap-opacity-value">
+            <output id="heatmap-opacity-value" for="heatmap-opacity" class="num">45 %</output>
+          </div>
+        </div>
+        <div class="heatmap-legend" aria-hidden="true"><span>Less</span><span class="heatmap-scale"></span><span>More influence on the AI suggestion</span></div>
+        <p class="heatmap-note">Warm colours mark the parts of the image that influenced the AI suggestion most. They show
+          where the AI looked, not where a finding is: the AI can also react to image borders, labels or the neck area.
+          Judge the X-ray yourself.</p>
+      </div>
+    {% elif case.prediction %}
+      <p class="heatmap-note heatmap-missing">No heat-map is available for this case.</p>
+    {% endif %}
+  </figure>
+
+  <div class="review-side">
+    {# ---------- AI suggestion (US-16) ---------- #}
+    <section class="panel ai-panel" aria-labelledby="ai-title">
+      <h2 class="panel-title" id="ai-title">AI suggestion – not a diagnosis</h2>
+      {% set p = case.prediction %}
+      {% if p %}
+        <p class="panel-sub">{{ p.model_name }}, model version <span class="num">{{ p.model_version }}</span>, {{ p.inference_ms|round|int }} ms</p>
+        <ul class="ai-bars">
+          {% for cls, prob in p.probabilities|dictsort(by='value', reverse=true) %}
+            <li class="{{ 'top' if cls == p.predicted_class }}">
+              <span class="ai-class" id="cls-{{ loop.index }}">{{ cls }}</span>
+              <progress max="1" value="{{ prob }}" aria-labelledby="cls-{{ loop.index }}">{{ prob|pct }}</progress>
+              <span class="ai-value num">{{ prob|pct }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+        <p class="ai-note">The urgency rule: an infection class at {{ (threshold * 100)|int }} % or more is <em>High</em>, Normal at {{ (threshold * 100)|int }} % or more is <em>Low</em>, everything else is <em>Medium</em>. The model was tested on public example images only and can be wrong; your review decides.</p>
+      {% elif case.status == 'submitted' %}
+        <p class="text-muted mb-0">The AI pre-screening is still running. Reload the page in a moment.</p>
+      {% else %}
+        <p class="mb-0"><strong>AI pre-screening not available for this case.</strong> Review the X-ray without AI support; the case was put at urgency Medium.</p>
+      {% endif %}
+    </section>
+
+    {# ---------- what this doctor can do now ---------- #}
+    {% if case.status in ('ai_screened', 'ai_failed') %}
+      <section class="panel" aria-labelledby="act-title">
+        <h2 class="panel-title" id="act-title">Waiting for review</h2>
+        <p class="panel-sub">Starting the review assigns the case to you, so no colleague can review it at the same time.</p>
+        <form method="post" action="{{ url_for('doctor.start', case_id=case.id) }}" data-submit-once>
+          {{ action_form.hidden_tag() }}<button class="btn btn-primary" type="submit">Start review</button>
+        </form>
+      </section>
+
+    {% elif case.status == 'under_review' and mine %}
+      <section class="panel" aria-labelledby="result-title">
+        <h2 class="panel-title" id="result-title">Your result</h2>
+        <p class="panel-sub">Choose the diagnosis yourself; nothing is pre-selected. After submitting, the result is final and the patient can see it.</p>
+        <form method="post" action="{{ url_for('doctor.review', case_id=case.id) }}" novalidate
+              data-check="review" data-confirm-choice="final_class" data-confirm-choice-label="Final diagnosis" data-confirm-title="Submit the result?"
+              data-confirm="Case #{{ case.id }}: the patient will see this result. A submitted result is final and cannot be changed."
+              data-confirm-ok="Submit result" data-submit-once>
+          {{ form.hidden_tag() }}
+          <fieldset class="field" aria-describedby="final-feedback">
+            <legend class="form-label">{{ form.final_class.label.text }} <span class="text-muted fw-normal">(required)</span></legend>
+            <div class="choice-grid{{ ' has-error' if form.final_class.errors }}">
+              {% for option in form.final_class %}
+                <div class="form-check{{ ' choice-other' if option.data == 'Other' }}">
+                  {{ option(class="form-check-input" + (" is-invalid" if form.final_class.errors else "")) }}
+                  {{ option.label(class="form-check-label") }}
+                </div>
+              {% endfor %}
+            </div>
+            <div id="final-feedback" class="invalid-feedback{{ ' d-block' if form.final_class.errors }}">{% for e in form.final_class.errors %}{{ e }}{% endfor %}</div>
+          </fieldset>
+          <div class="field">
+            {{ form.notes.label(class="form-label") }}
+            {{ form.notes(class="form-control" + (" is-invalid" if form.notes.errors else ""), rows=4,
+                          **{"aria-describedby": "notes-help notes-feedback", "maxlength": 2000}) }}
+            <div id="notes-feedback" class="invalid-feedback">{% for e in form.notes.errors %}{{ e }}{% endfor %}</div>
+            <div id="notes-help" class="form-text">Shown to the patient with the result. Required for "Other finding".</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-lg" type="submit" data-busy-text="Submitting…">Submit result</button>
+            <button class="btn btn-quiet" type="submit" form="release-form">Release case</button>
+          </div>
+        </form>
+        <form id="release-form" method="post" action="{{ url_for('doctor.release', case_id=case.id) }}">{{ action_form.hidden_tag() }}</form>
+      </section>
+
+    {% elif case.status == 'under_review' %}
+      <div class="alert alert-info">Dr {{ case.assigned_doctor.full_name }} is reviewing this case (since {{ case.review_started_at|localtime }}).
+        You can look at it, but only Dr {{ case.assigned_doctor.full_name }} can submit the result or release it.</div>
+
+    {% elif case.status == 'completed' and case.report %}
+      <section class="panel result" aria-labelledby="final-title">
+        <h2 class="panel-title" id="final-title">Final result</h2>
+        <dl>
+          <dt>Diagnosis</dt><dd class="diagnosis">{{ case.report.final_class }}</dd>
+          {% if case.report.notes %}<dt>Notes</dt><dd class="notes">{{ case.report.notes }}</dd>{% endif %}
+          <dt>Reviewed by</dt><dd>Dr {{ case.report.doctor.full_name }}, {{ case.report.created_at|localtime }}</dd>
+          <dt>AI suggestion</dt><dd>{% if case.report.agrees_with_ai is none %}Not available{% elif case.report.agrees_with_ai %}Same as the final diagnosis{% else %}Different from the final diagnosis ({{ case.prediction.predicted_class }}){% endif %}</dd>
+        </dl>
+        <p class="ai-note">A completed review cannot be changed.</p>
+        <a class="btn btn-outline-primary mt-2" href="{{ url_for('doctor.case_report', case_id=case.id) }}">Download PDF report</a>
+      </section>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_macros.html" import patient_status %}
+{% block title %}Case #{{ case.id }}{% endblock %}
+{% block content %}
+{# P09, wireframe W3 (Figure 4.8): progress with dates, own X-ray, doctor-confirmed result only (no AI output, D20) #}
+<a class="back-link" href="{{ url_for('patient.my_cases') }}">‹ My cases</a>
+<div class="page-head">
+  <div class="case-title"><h1>Case #{{ case.id }}</h1> {{ patient_status(case) }}</div>
+</div>
+
+{% if case.status == 'cancelled' %}
+  <div class="alert alert-secondary">This case was cancelled on {{ case.cancelled_at|localtime }}. The image was deleted.</div>
+{% else %}
+<div class="case-grid">
+  <div class="d-grid gap-4">
+    <section class="panel" aria-labelledby="progress-title">
+      <h2 class="panel-title" id="progress-title">Progress</h2>
+      <p class="panel-sub">Times are shown in the clinic's time zone.</p>
+      {# the steps a patient may see (Table 4.2); AI Screened and AI Failed both appear as "Waiting for review" #}
+      {% set steps = [("Submitted", case.submitted_at), ("Waiting for review", case.screened_at),
+                      ("Under review", case.review_started_at), ("Result ready", case.completed_at)] %}
+      {% set labels = steps|map(attribute=0)|list %}
+      {% set current = labels.index(case.patient_label) if case.patient_label in labels else -1 %}
+      <ol class="steps">
+        {% for label, when in steps %}
+          {% set state = "done" if loop.index0 < current else ("current" if loop.index0 == current else "todo") %}
+          {% if state == "current" and label == "Result ready" %}{% set state = "done" %}{% endif %}
+          <li class="{{ state }}"{% if loop.index0 == current %} aria-current="step"{% endif %}>
+            <span class="label">{{ label }}{% if loop.index0 == current %}<span class="visually-hidden"> (current step)</span>{% endif %}</span>
+            <span class="when num">{{ when|localtime if when else "–" }}</span>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+
+    <section class="panel result" aria-labelledby="result-title">
+      <h2 class="panel-title" id="result-title">Result</h2>
+      {% if case.status == 'completed' and case.report %}
+        <dl>
+          <dt>Diagnosis</dt><dd class="diagnosis">{{ case.report.final_class }}</dd>
+          {% if case.report.notes %}<dt>Doctor's notes</dt><dd class="notes">{{ case.report.notes }}</dd>{% endif %}
+          <dt>Confirmed by</dt><dd>Dr {{ case.report.doctor.full_name }}, {{ case.report.created_at|localtime }}</dd>
+        </dl>
+        {# US-07: transparent about AI use - and accurate: the statement appears only if the AI really ran (D93) #}
+        {% if case.prediction %}
+          <p class="ai-note">AI-assisted pre-screening was used to sort the X-rays by urgency. The diagnosis was made and confirmed by the doctor.</p>
+        {% else %}
+          <p class="ai-note">The diagnosis was made by the doctor.</p>
+        {% endif %}
+        <a class="btn btn-outline-primary mt-2" href="{{ url_for('patient.case_report', case_id=case.id) }}">Download PDF report</a>
+      {% else %}
+        <p class="text-muted mb-0">Your result appears here as soon as a doctor has reviewed the X-ray.</p>
+      {% endif %}
+    </section>
+
+    {# US-10 (T9/T10): only while the case is waiting; once a doctor has started, it can no longer be withdrawn #}
+    {% if case.status in ('ai_screened', 'ai_failed') %}
+      <section class="panel" aria-labelledby="cancel-title">
+        <h2 class="panel-title" id="cancel-title">Uploaded by mistake?</h2>
+        <p class="panel-sub">You can withdraw this case until a doctor starts reviewing it, for example if you uploaded the same X-ray twice or the wrong image. The image is then deleted.</p>
+        <form method="post" action="{{ url_for('patient.cancel', case_id=case.id) }}"
+              data-confirm="Case #{{ case.id }}: your X-ray will be deleted and no doctor will review it. This cannot be undone."
+              data-confirm-title="Cancel this case?" data-confirm-ok="Cancel case" data-confirm-back="Keep the case"
+              data-confirm-danger data-submit-once>
+          {{ action_form.hidden_tag() }}<button class="btn btn-outline-danger" type="submit">Cancel this case</button>
+        </form>
+      </section>
+    {% endif %}
+  </div>
+
+  <figure class="lightbox m-0">
+    <div class="lightbox-frame">
+      <img src="{{ url_for('patient.case_image', case_id=case.id) }}" alt="Uploaded chest X-ray of case #{{ case.id }}">
+    </div>
+    <figcaption class="lightbox-caption"><strong>Your X-ray</strong><span class="num">Uploaded {{ case.submitted_at|localtime }}</span></figcaption>
+  </figure>
+</div>
+{% endif %}
+{% endblock %}

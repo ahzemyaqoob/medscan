@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Chest X-ray results, confirmed by a doctor{% endblock %}
+{% block content %}
+{# P01. The lightbox shows the journey of one X-ray (Section 1.x, PROJECT_OVERVIEW); it is a real sequence, so it is numbered. #}
+<section class="hero" aria-labelledby="hero-title">
+  <div>
+    <h1 id="hero-title">Chest X-ray results you can follow, confirmed by a doctor</h1>
+    <p class="lead">Upload the X-ray your clinic gave you, see where it stands at any time, and read the result as soon as a doctor has reviewed it.</p>
+    <div class="btn-row">
+      {# logged-in users never see this page: they are sent to their start page #}
+      <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register') }}">Create an account</a>
+      <a class="btn btn-quiet btn-lg" href="{{ url_for('auth.login') }}">Log in</a>
+    </div>
+    <p class="hero-note">Are you a doctor? <a href="{{ url_for('auth.register_doctor') }}">Register as a doctor</a>.
+      Your licence number is checked before you can see any patient data.</p>
+  </div>
+
+  <div class="lightbox" aria-label="How MedScan handles your X-ray">
+    <ol class="journey">
+      <li><div><h2>You upload your X-ray</h2>
+        <p>From your phone or computer, in a few seconds.</p></div></li>
+      <li><div><h2>The AI sorts it by urgency</h2>
+        <p>In under a second. It suggests which X-rays a doctor should see first; <span class="who-does">it does not decide anything</span>.</p></div></li>
+      <li><div><h2>A doctor reviews it</h2>
+        <p>Urgent cases first. The doctor looks at the image and chooses the diagnosis.</p></div></li>
+      <li><div><h2>You read the result</h2>
+        <p>You get an e-mail when it is ready and can download a PDF report for your family doctor.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="home-strip" aria-label="Good to know">
+  <div>
+    <h2>Who sees your X-ray</h2>
+    <p>Only you and the doctors who review it. The administrator manages accounts but sees no images or results.</p>
+  </div>
+  <div>
+    <h2>Who decides</h2>
+    <p>Always a doctor. You never see an unchecked computer guess, only the result the doctor confirmed.</p>
+  </div>
+  <div>
+    <h2>What MedScan is</h2>
+    <p>A research prototype from Vilnius University Šiauliai Academy, tested with public example images only.</p>
+  </div>
+</section>
+{% endblock %}

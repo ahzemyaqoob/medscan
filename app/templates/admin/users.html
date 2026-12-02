@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_macros.html" import account_status %}
+{% block title %}Users{% endblock %}
+{% block content %}
+{# P13, US-24: search, filter, deactivate / reactivate. No medical data (D21). #}
+<div class="page-head">
+  <div>
+    <h1>Users</h1>
+    <p class="lead-line">Find accounts and block or restore access. Deactivated users cannot log in; their data is kept.</p>
+  </div>
+</div>
+<form class="toolbar panel" method="get" role="search" aria-label="Filter users">
+  <div><label class="form-label" for="q">Name or e-mail</label>
+    <input class="form-control" id="q" name="q" value="{{ q }}" placeholder="e.g. Petraitė" type="search"></div>
+  <div><label class="form-label" for="role">Role</label>
+    <select class="form-select" id="role" name="role">
+      <option value="">All roles</option>
+      {% for r in roles %}<option value="{{ r }}" {{ 'selected' if r == role }}>{{ r|capitalize }}</option>{% endfor %}
+    </select></div>
+  <div><label class="form-label" for="status">Status</label>
+    <select class="form-select" id="status" name="status">
+      <option value="">All statuses</option>
+      {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == status }}>{{ s|capitalize }}</option>{% endfor %}
+    </select></div>
+  <div><button class="btn btn-primary w-100" type="submit">Show</button></div>
+</form>
+<p class="result-count" role="status">{{ users|length }} account{{ '' if users|length == 1 else 's' }}{% if q or role or status %} match the filter{% endif %}</p>
+<div class="panel panel-flush">
+  <table class="table table-ms table-wide">
+    <caption class="visually-hidden">User accounts</caption>
+    <thead><tr><th scope="col">Name</th><th scope="col">E-mail</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Registered</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td class="cell-strong" data-label="Name">{{ u.full_name }}{% if u.id == current_user.id %} <span class="text-muted fw-normal">(you)</span>{% endif %}</td>
+        <td data-label="E-mail">{{ u.email }}</td>
+        <td data-label="Role">{{ u.role|capitalize }}</td>
+        <td data-label="Status">{{ account_status(u) }}</td>
+        <td class="num" data-label="Registered">{{ u.created_at|localtime("%Y-%m-%d") }}</td>
+        <td class="actions">
+          {% if u.id != current_user.id %}
+            {% if u.status == 'active' %}
+              <form method="post" action="{{ url_for('admin.set_active', user_id=u.id, action='deactivate') }}"
+                    data-confirm-title="Deactivate this account?" data-confirm-ok="Deactivate" data-confirm-danger
+                    data-confirm="{{ u.full_name }} can no longer log in. The data is kept, and you can reactivate the account later.">
+                {{ form.hidden_tag() }}<button class="btn btn-sm btn-outline-danger" type="submit">Deactivate</button>
+              </form>
+            {% elif u.status == 'pending' %}
+              <a class="btn btn-sm btn-quiet" href="{{ url_for('admin.approvals') }}">Review registration</a>
+            {% elif u.status == 'deactivated' %}
+              <form method="post" action="{{ url_for('admin.set_active', user_id=u.id, action='reactivate') }}">
+                {{ form.hidden_tag() }}<button class="btn btn-sm btn-outline-success" type="submit">Reactivate</button>
+              </form>
+            {% endif %}
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="text-muted">No accounts match the filter. Clear the search or choose "All roles".</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

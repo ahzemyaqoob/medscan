@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Completed cases{% endblock %}
+{% block content %}
+{# P11 (Table 3.2: C3, S1): completed cases, view only. A completed review cannot be changed (R5). #}
+<div class="page-head">
+  <div>
+    <h1>Completed cases</h1>
+    <p class="lead-line">Reviews that are finished, newest first. You can open any of them to look at the X-ray and the result; they cannot be changed.</p>
+  </div>
+</div>
+{% if cases %}
+  <div class="panel panel-flush">
+    <table class="table table-ms table-wide">
+      <caption class="visually-hidden">Completed cases, newest first</caption>
+      <thead><tr><th scope="col">Case</th><th scope="col">Completed</th><th scope="col">Diagnosis</th>
+        <th scope="col">Reviewed by</th><th scope="col">AI suggestion</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+      <tbody>
+      {% for c in cases %}
+        <tr>
+          <td class="cell-strong num" data-label="Case">#{{ c.id }}</td>
+          <td class="num" data-label="Completed">{{ c.completed_at|localtime }}</td>
+          <td data-label="Diagnosis">{{ c.report.final_class if c.report else "–" }}</td>
+          <td data-label="Reviewed by">{% if c.report %}Dr {{ c.report.doctor.full_name }}{% if c.report.doctor_id == current_user.id %} <span class="text-muted">(you)</span>{% endif %}{% endif %}</td>
+          <td data-label="AI suggestion">{% if not c.report or c.report.agrees_with_ai is none %}<span class="text-muted">Not available</span>{% elif c.report.agrees_with_ai %}Same{% else %}Different{% endif %}</td>
+          <td class="actions"><a class="btn btn-sm btn-quiet" href="{{ url_for('doctor.case', case_id=c.id) }}" aria-label="View case #{{ c.id }}">View</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty">
+    <h2>No completed reviews yet</h2>
+    <p>When a doctor submits a result, the case moves here from the <a href="{{ url_for('doctor.queue') }}">review queue</a>.</p>
+  </div>
+{% endif %}
+{% endblock %}

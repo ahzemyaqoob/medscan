@@ -1,0 +1,4 @@
+model,accuracy,accuracy_ci_low,accuracy_ci_high,balanced_accuracy,macro_precision,macro_recall,macro_f1,macro_f1_ci_low,macro_f1_ci_high,weighted_f1,macro_auc,cohen_kappa,ece,cpu_ms_mean,cpu_ms_median,cpu_ms_p95,gpu_ms_per_image,parameters_M,model_size_MB
+ResNet-50,0.8615,0.8446,0.8779,0.8675,0.8564,0.8675,0.8566,0.8413,0.8723,0.863,0.9764,0.8241,0.0452,122.615,120.3984,141.0901,5.1061,23.5183,94.3906
+EfficientNet-B0,0.8634,0.8476,0.8791,0.8564,0.854,0.8564,0.8539,0.8386,0.8706,0.863,0.9758,0.8253,0.0509,38.4282,36.8112,49.0487,2.3627,4.014,16.3537
+ConvNeXt-Tiny,0.8767,0.8603,0.8924,0.8722,0.8658,0.8722,0.8682,0.8518,0.8837,0.8755,0.9785,0.8422,0.0415,120.6031,117.8445,135.2241,4.9119,27.824,111.362

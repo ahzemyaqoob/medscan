@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, flash_messages %}
+{% block title %}Log in{% endblock %}
+{% block flashes %}{% endblock %}
+{% block content %}
+{# P02 #}
+<div class="form-column">
+  {{ flash_messages() }}
+  {# Counting and pausing (D119): from the 2nd wrong password on the page says how many attempts are left; when the
+     limit is reached it says that logging in is paused, counts the time down and switches the form off. The
+     server refuses the attempt anyway: the page only makes the rule visible. #}
+  {% if state and state.locked %}
+  <div class="alert alert-danger lock-banner" role="alert" id="lock-banner" data-lock-seconds="{{ state.seconds_left }}">
+    <p class="lock-title"><strong>Logging in is paused for {{ lock_minutes }} minutes</strong></p>
+    <p>There were {{ limit }} wrong passwords for <strong>{{ lock_email }}</strong>. For your security, logging in with
+      this address is not possible until {{ state.locked_until|localtime("%H:%M") }}.</p>
+    <p>Time left: <span class="lock-timer" data-lock-timer>{{ "%02d:%02d"|format(state.seconds_left // 60, state.seconds_left % 60) }}</span></p>
+    <p class="lock-way-out">You do not want to wait? <a href="{{ url_for('auth.forgot_password') }}">Reset your password by e-mail</a>.</p>
+  </div>
+  <div class="alert alert-success" role="status" id="lock-ended" hidden>The pause is over. You can try again now.</div>
+  {% elif state and state.warn %}
+  <div class="alert alert-warning" role="status" id="attempts-warning">
+    {% if state.attempts_left > 0 %}
+    <strong>{{ state.attempts_left }} attempt{{ "" if state.attempts_left == 1 else "s" }} left.</strong>
+    After {{ limit }} wrong passwords, logging in with this e-mail address is paused for {{ lock_minutes }} minutes.
+    {% else %}
+    <strong>The next wrong password pauses logging in again.</strong>
+    {% endif %}
+  </div>
+  {% endif %}
+  <h1>Log in</h1>
+  <p class="intro">Use the e-mail address and password of your MedScan account.</p>
+  <div class="panel">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <fieldset data-login-fields{% if state and state.locked %} disabled{% endif %}>
+        {{ field(form.email, autocomplete="username") }}
+        {{ field(form.password, autocomplete="current-password") }}
+        {{ form.submit(class="btn btn-primary w-100") }}
+      </fieldset>
+    </form>
+    <p class="form-note">After {{ limit }} wrong passwords for the same e-mail address, logging in with it is paused for
+      {{ lock_minutes }} minutes. This protects your account from guessing.</p>
+    <div class="form-links">
+      <p><a href="{{ url_for('auth.forgot_password') }}">Forgot your password?</a></p>
+      <p>No account yet? <a href="{{ url_for('auth.register') }}">Register as a patient</a>
+        or <a href="{{ url_for('auth.register_doctor') }}">register as a doctor</a>.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

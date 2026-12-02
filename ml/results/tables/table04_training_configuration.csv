@@ -1,0 +1,16 @@
+setting,value
+epochs_max,25
+batch_size,32
+optimizer,AdamW
+lr,0.0001
+weight_decay,0.0001
+lr_schedule,"ReduceLROnPlateau(factor=0.5, patience=2)"
+early_stopping_patience,10
+loss,CrossEntropy (class-weighted)
+augmentation,"rotation +-10 deg, shift +-5%, scale 0.9-1.1, brightness/contrast +-20%"
+input,"224x224, grayscale replicated to 3 channels, ImageNet normalisation"
+pretrained,ImageNet
+mixed_precision,True
+seed,42
+device,Tesla T4
+pytorch,2.11.0+cu130

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_macros.html" import patient_status %}
+{% block title %}My cases{% endblock %}
+{% block content %}
+{# P07, wireframe W1 (Figure 4.6): simple status only - no urgency, no AI output (D20, D27) #}
+<div class="page-head">
+  <div>
+    <h1>My cases</h1>
+    <p class="lead-line">Each X-ray you upload becomes a case. Open one to see its progress and, when ready, the result.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('patient.upload') }}">Upload an X-ray</a>
+</div>
+{% if cases %}
+  <div class="panel panel-flush">
+    <table class="table table-ms">
+      <caption class="visually-hidden">Your cases, newest first</caption>
+      <thead><tr><th scope="col">Case</th><th scope="col">Uploaded</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+      <tbody>
+      {% for case in cases %}
+        <tr>
+          <td class="cell-strong num" data-label="Case">#{{ case.id }}</td>
+          <td class="num" data-label="Uploaded">{{ case.submitted_at|localtime }}</td>
+          <td data-label="Status">{{ patient_status(case) }}</td>
+          <td class="actions"><a class="btn btn-sm btn-quiet" href="{{ url_for('patient.case_detail', case_id=case.id) }}"
+              aria-label="Open case #{{ case.id }}">Open</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty">
+    <h2>No cases yet</h2>
+    <p>Upload the chest X-ray your clinic gave you. A doctor reviews it, and you can follow every step here.</p>
+    <p><a class="btn btn-primary" href="{{ url_for('patient.upload') }}">Upload your first X-ray</a></p>
+  </div>
+{% endif %}
+{% endblock %}

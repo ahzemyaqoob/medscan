@@ -1,0 +1,4 @@
+model,parameters_M,epochs_run,best_epoch,best_val_loss,val_accuracy,val_macro_f1,training_time_min,time_per_epoch_s,device
+ResNet-50,23.52,13,3,0.2991,0.8727,0.8665,10.3,47.5,Tesla T4
+EfficientNet-B0,4.01,15,5,0.2763,0.8906,0.8821,11.0,44.0,Tesla T4
+ConvNeXt-Tiny,27.82,13,3,0.2794,0.8934,0.8835,12.7,58.6,Tesla T4

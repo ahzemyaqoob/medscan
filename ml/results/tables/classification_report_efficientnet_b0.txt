@@ -1,0 +1,11 @@
+                     precision    recall  f1-score   support
+
+Bacterial Pneumonia     0.8267    0.7176    0.7683       432
+           COVID-19     0.9556    0.9297    0.9425       185
+          Emphysema     0.9643    0.9915    0.9777       354
+             Normal     0.9379    0.9865    0.9616       444
+    Viral Pneumonia     0.5858    0.6569    0.6193       239
+
+           accuracy                         0.8634      1654
+          macro avg     0.8540    0.8564    0.8539      1654
+       weighted avg     0.8656    0.8634    0.8630      1654

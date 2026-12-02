@@ -1,0 +1,16 @@
+# Only needed if you run the notebooks on YOUR OWN computer (Google Colab already has most of these).
+# Install with:  pip install -r ml/requirements.txt
+# If you have an NVIDIA GPU, install torch/torchvision first from https://pytorch.org (choose your CUDA version).
+torch
+torchvision
+kagglehub>=1.0
+imagehash
+numpy
+pandas
+scikit-learn
+scipy
+matplotlib
+pillow
+tqdm
+jupyter
+ipykernel

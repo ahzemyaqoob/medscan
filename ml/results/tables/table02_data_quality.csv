@@ -1,0 +1,11 @@
+check,count
+Image files found,11725
+Unreadable / corrupt files (removed),0
+Files without a recognised class (removed),0
+Exact duplicate copies (removed),1
+Exact duplicates with conflicting labels (removed),0
+Images in final dataset,11724
+"Near-duplicate groups (kept, same split)",2088
+Images belonging to near-duplicate groups,4969
+Near-duplicate groups spanning 2+ classes,32
+Near-duplicate groups spanning the dataset's own train/val/test folders,1277

@@ -1,0 +1,7 @@
+class,train,val,test,total
+Bacterial Pneumonia,2114,455,432,3001
+COVID-19,897,199,185,1281
+Emphysema,1775,387,354,2516
+Normal,2374,452,444,3270
+Viral Pneumonia,1174,243,239,1656
+Total,8334,1736,1654,11724

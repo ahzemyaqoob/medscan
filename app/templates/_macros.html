@@ -1,0 +1,66 @@
+{# Reusable pieces for the templates. #}
+
+{# One form field with its label, help text and error messages directly below it (D79).
+   autocomplete: tells browsers and password managers what the field is (WCAG 2.1 SC 1.3.5).
+   Password fields get a Show/Hide button (medscan.js). #}
+{% macro field(f, help=None, autocomplete=None) %}
+  {% set attrs = {"class": "form-control" + (" is-invalid" if f.errors else "")} %}
+  {% if autocomplete %}{% set _ = attrs.update({"autocomplete": autocomplete}) %}{% endif %}
+  {% if help %}{% set _ = attrs.update({"aria-describedby": f.id ~ "-help"}) %}{% endif %}
+  <div class="field">
+    {{ f.label(class="form-label") }}
+    {% if f.type == "PasswordField" %}
+      <div class="input-group has-validation">
+        {{ f(**attrs) }}
+        <button class="btn btn-reveal" type="button" data-toggle-password="{{ f.id }}"
+                aria-controls="{{ f.id }}" aria-pressed="false">Show</button>
+        {% for e in f.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+    {% else %}
+      {{ f(**attrs) }}
+      {% for e in f.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+    {% endif %}
+    {% if help %}<div id="{{ f.id }}-help" class="form-text">{{ help }}</div>{% endif %}
+  </div>
+{% endmacro %}
+
+{# Flash messages. Pages with a narrow form column show them inside that column, so they line up with the form. #}
+{% macro flash_messages() %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="{{ 'alert' if category == 'danger' else 'status' }}">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close message"></button>
+        </div>
+      {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+{% endmacro %}
+
+{# Patient-facing status (Table 4.2). Colour is never used alone: every label carries its text (WCAG 2.1 SC 1.4.1). #}
+{% macro patient_status(case) %}
+  {% set kinds = {"Submitted": "neutral", "Waiting for review": "waiting", "Under review": "progress",
+                  "Result ready": "done", "Cancelled": "stopped"} %}
+  <span class="status status-{{ kinds[case.patient_label] }}">{{ case.patient_label }}</span>
+{% endmacro %}
+
+{% macro account_status(user) %}
+  {% set kinds = {"active": "done", "pending": "waiting", "rejected": "bad", "deactivated": "stopped"} %}
+  <span class="status status-{{ kinds[user.status] }}">{{ user.status|capitalize }}</span>
+{% endmacro %}
+
+{# Urgency (Table 3.4) - doctors only (D27). Text + colour + a shape marker (drawn by the style sheet), never colour
+   alone (D103). The hidden "Urgency:" tells screen-reader users what "High" refers to, e.g. beside "Case #5". #}
+{% macro urgency_level(level) %}<span class="urgency urgency-{{ level }}"><span class="visually-hidden">Urgency: </span><span class="urgency-level">{{ level|capitalize }}</span></span>{% endmacro %}
+
+{# US-21, D116: the word "Overdue" (not colour alone) next to the waiting time; only doctors' pages use it. #}
+{% macro overdue_flag(case) %}{% if case is overdue %}<span class="status status-bad overdue-flag"><span class="visually-hidden">This case is </span>Overdue</span>{% endif %}{% endmacro %}
+
+{% macro urgency_badge(case, with_reason=False) %}
+  {% if case.urgency %}
+    <span class="urgency urgency-{{ case.urgency }}"><span class="visually-hidden">Urgency: </span><span class="urgency-level">{{ case.urgency|capitalize }}</span>{% if with_reason and case.urgency_reason %}<span class="urgency-reason">{{ case.urgency_reason }}</span>{% endif %}</span>
+  {% endif %}
+{% endmacro %}

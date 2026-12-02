@@ -1,0 +1,52 @@
+{
+  "model_name": "convnext_tiny",
+  "architecture": "ConvNeXt-Tiny",
+  "classes": [
+    "Bacterial Pneumonia",
+    "COVID-19",
+    "Emphysema",
+    "Normal",
+    "Viral Pneumonia"
+  ],
+  "img_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "preprocessing": "8-bit grayscale -> resize 224x224 (bicubic) -> 3 identical channels -> ImageNet normalisation",
+  "gradcam_layer": "features[-1]",
+  "selection_rule": "highest macro F1; if the difference is < 0.01, the model with the lower CPU inference time",
+  "selection_reason": "ConvNeXt-Tiny has the highest test macro F1 (0.8682; next best ResNet-50 0.8566, difference 0.0117 >= 0.01). McNemar test ConvNeXt-Tiny vs ResNet-50: p = 0.0314, Bonferroni-corrected p = 0.0942 (difference not statistically significant).",
+  "test_metrics": {
+    "accuracy": 0.8767,
+    "accuracy_ci_low": 0.8603,
+    "accuracy_ci_high": 0.8924,
+    "balanced_accuracy": 0.8722,
+    "macro_precision": 0.8658,
+    "macro_recall": 0.8722,
+    "macro_f1": 0.8682,
+    "macro_f1_ci_low": 0.8518,
+    "macro_f1_ci_high": 0.8837,
+    "weighted_f1": 0.8755,
+    "macro_auc": 0.9785,
+    "cohen_kappa": 0.8422,
+    "ece": 0.0415,
+    "cpu_ms_mean": 120.6031,
+    "cpu_ms_median": 117.8445,
+    "cpu_ms_p95": 135.2241,
+    "gpu_ms_per_image": 4.9119,
+    "parameters_M": 27.824,
+    "model_size_MB": 111.362
+  },
+  "dataset": "minhnhat232/dataset-covid-bacterial-viral-normal-emphysema",
+  "seed": 42,
+  "pytorch_version": "2.11.0+cu130",
+  "exported": "2026-10-21 11:28",
+  "intended_use": "Research prototype / decision support only. Every AI suggestion must be confirmed by a doctor."
+}

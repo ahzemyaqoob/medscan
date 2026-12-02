@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Upload X-ray{% endblock %}
+{% block content %}
+{# P08, wireframe W2 (Figure 4.7): requirements shown before upload, preview, errors next to the field,
+   explicit consent (D52). medscan.js checks file type, size and consent in the browser BEFORE sending,
+   so a mistake never loses the chosen file (D83). The server repeats every check (SC-08). #}
+<div class="page-head">
+  <div>
+    <h1>Upload a chest X-ray</h1>
+    <p class="lead-line">A doctor reviews every X-ray. You can follow the progress on the case page.</p>
+  </div>
+</div>
+
+<div class="upload-grid">
+  <div class="panel">
+    <form method="post" enctype="multipart/form-data" novalidate data-upload-form
+          data-max-bytes="{{ max_upload_mb * 1024 * 1024 }}">
+      {{ form.hidden_tag() }}
+
+      <div class="field">
+        {{ form.xray.label("Chest X-ray image", class="form-label") }}
+        <ul class="requirements" id="xray-help" aria-label="Requirements">
+          <li>PNG or JPEG</li>
+          <li>At most {{ max_upload_mb }} MB</li>
+        </ul>
+        <div class="dropzone{{ ' is-invalid' if form.xray.errors }}" data-dropzone>
+          <span class="dropzone-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="dropzone-text">
+            <strong>Choose an image</strong>
+            <span>or drag it here. The file dialog shows only PNG and JPEG files.</span>
+            <span id="preview-info" class="dropzone-file"></span>
+          </span>
+          {{ form.xray(class="form-control" + (" is-invalid" if form.xray.errors else ""),
+                       accept=".png,.jpg,.jpeg,image/png,image/jpeg", **{"aria-describedby": "xray-help xray-feedback",
+                       "data-preview": "preview"}) }}
+        </div>
+        <div id="xray-feedback" class="invalid-feedback{{ ' d-block' if form.xray.errors }}">
+          {% for e in form.xray.errors %}{{ e }}{% endfor %}
+          {% if form.xray.errors %} Please choose the file again.{% endif %}
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="form-check consent{{ ' has-error' if form.consent.errors }}">
+          {{ form.consent(class="form-check-input" + (" is-invalid" if form.consent.errors else ""),
+                          **{"aria-describedby": "consent-feedback"}) }}
+          {{ form.consent.label(class="form-check-label") }}
+          <div id="consent-feedback" class="invalid-feedback">{% for e in form.consent.errors %}{{ e }}{% endfor %}</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary btn-lg" type="submit" data-busy-text="Uploading…">Upload X-ray</button>
+        <a class="btn btn-link" href="{{ url_for('patient.my_cases') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="lightbox" aria-live="polite">
+    <div class="lightbox-frame">
+      <img id="preview" class="d-none" alt="Preview of the selected X-ray">
+      <div id="preview-empty" class="lightbox-empty">
+        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M18 11v13c0 2-1.7 3-4 2.6-1.4-.3-2.3-1.2-2.3-2.7.1-4.3 1.4-8.1 3.9-10.9.8-.9 2.4-.8 2.4-.5zm4 0v13c0 2 1.7 3 4 2.6 1.4-.3 2.3-1.2 2.3-2.7-.1-4.3-1.4-8.1-3.9-10.9-.8-.9-2.4-.8-2.4-.5z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        <strong>No image selected</strong>
+        Check here that you chose the right X-ray before uploading.
+      </div>
+    </div>
+    <p class="lightbox-caption"><span>Preview</span><span>Only you and the reviewing doctors will see this image.</span></p>
+  </div>
+</div>
+{% endblock %}

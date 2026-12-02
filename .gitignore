@@ -1,0 +1,56 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# ---------- virtual environment ----------
+venv/
+.venv/
+
+# ---------- secrets (never upload!) ----------
+.env
+.env.*
+!.env.example
+access_token
+kaggle.json
+*.pem
+*.key
+
+# ---------- dataset & large files ----------
+# dataset: only the split lists and facts are uploaded, never the images (see ml/data/README.md);
+# ml/data/demo_images/ (sample X-rays taken from the dataset) is covered by the "ml/data/*" rule below
+ml/data/*
+!ml/data/README.md
+!ml/data/train.csv
+!ml/data/val.csv
+!ml/data/test.csv
+!ml/data/classes.json
+!ml/data/dataset_info.json
+!ml/data/all_images_metadata.csv
+
+# training checkpoints of all three models: stored on Google Drive (link in the main README.md)
+ml/all_trained_models/
+ml/models/*_best.pt
+ml/models/*_last.pt
+# NOTE: ml/models/medscan_model.pt (deployed model, 111 MB) is NOT ignored -
+#       it is uploaded with Git LFS (rule in .gitattributes)
+
+# archives
+*.zip
+
+# ---------- web app runtime data: database, uploaded X-rays, reports (never upload) ----------
+instance/
+
+# ---------- not part of the public repository ----------
+diagrams/
+docs/
+dev_tools/
+
+# ---------- editors / OS ----------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

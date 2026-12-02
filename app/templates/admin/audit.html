@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+{# P19, US-29 (step 7.3, D124): who did what, to which case or account, and when. No medical content and no patient
+   name: a patient is only "Patient" (D21, D48). #}
+{% set active_filter = f.action or f.who or f.case or f.days %}
+<div class="page-head">
+  <div>
+    <h1>Audit log</h1>
+    <p class="lead-line">Who looked at or changed a case or an account, and when. It never shows what a case contains, and a patient is never named next to a case.</p>
+  </div>
+</div>
+<form class="toolbar toolbar-audit panel" method="get" role="search" aria-label="Filter the audit log">
+  <div><label class="form-label" for="action">What was done</label>
+    <select class="form-select" id="action" name="action">
+      <option value="">Everything</option>
+      {% for heading, actions in groups %}
+        <optgroup label="{{ heading }}">
+          {% for a in actions %}<option value="{{ a }}" {{ 'selected' if a == f.action }}>{{ labels[a] }}{{ ' …' if a.startswith('user_') }}</option>{% endfor %}
+        </optgroup>
+      {% endfor %}
+    </select></div>
+  <div><label class="form-label" for="who">Who</label>
+    <select class="form-select" id="who" name="who">
+      <option value="">Everyone</option>
+      {% for u in staff %}<option value="{{ u.id }}" {{ 'selected' if u.id == f.who }}>{{ "Dr " if u.role == 'doctor' }}{{ u.full_name }}{{ ' (administrator)' if u.role == 'admin' }}</option>{% endfor %}
+    </select></div>
+  <div><label class="form-label" for="case">Case number</label>
+    <input class="form-control" id="case" name="case" value="{{ f.case or '' }}" inputmode="numeric" placeholder="e.g. 5" type="search"></div>
+  <div><label class="form-label" for="days">Period</label>
+    <select class="form-select" id="days" name="days">
+      <option value="">All time</option>
+      {% for d in days_choices %}<option value="{{ d }}" {{ 'selected' if d == f.days }}>{{ 'Last 24 hours' if d == 1 else 'Last ' ~ d ~ ' days' }}</option>{% endfor %}
+    </select></div>
+  <div><button class="btn btn-primary w-100" type="submit">Show</button></div>
+</form>
+<p class="result-count" role="status">{{ result.total }} line{{ '' if result.total == 1 else 's' }}{% if active_filter %} match the filter{% endif %}{% if result.pages > 1 %} · page {{ result.page }} of {{ result.pages }}{% endif %}</p>
+
+{% if result.rows %}
+  <div class="panel panel-flush">
+    <table class="table table-ms table-wide">
+      <caption class="visually-hidden">Audit log, newest first</caption>
+      <thead><tr><th scope="col">Time</th><th scope="col">Who</th><th scope="col">What was done</th><th scope="col">Case</th></tr></thead>
+      <tbody>
+      {% for r in result.rows %}
+        <tr>
+          <td class="num" data-label="Time">{{ r.time|localtime("%Y-%m-%d %H:%M:%S") }}</td>
+          <td class="cell-strong" data-label="Who"><span class="val">{{ r.who }}</span></td>
+          <td data-label="What"><span class="val">{{ r.what }}</span></td>
+          <td class="num" data-label="Case">{{ r.case }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if result.pages > 1 %}
+    <nav class="pager" aria-label="Pages of the audit log">
+      {% if result.page > 1 %}<a class="btn btn-quiet" href="{{ url_for('admin.audit', action=f.action or None, who=f.who, case=f.case, days=f.days, page=result.page - 1) }}" rel="prev">‹ Newer</a>{% else %}<span></span>{% endif %}
+      <span class="pager-text">Page {{ result.page }} of {{ result.pages }}</span>
+      {% if result.page < result.pages %}<a class="btn btn-quiet" href="{{ url_for('admin.audit', action=f.action or None, who=f.who, case=f.case, days=f.days, page=result.page + 1) }}" rel="next">Older ›</a>{% else %}<span></span>{% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="empty">
+    <h2>{{ "No lines match" if active_filter else "Nothing recorded yet" }}</h2>
+    <p>{% if active_filter %}Clear a filter or choose a longer period.{% else %}Lines appear when doctors open cases or when cases and accounts are changed.{% endif %}</p>
+  </div>
+{% endif %}
+<p class="small text-muted mt-3">Looking at a case is recorded for doctors only (once per case in {{ config.AUDIT_REPEAT_MINUTES }} minutes). Patients looking at their own cases are not recorded.</p>
+{% endblock %}

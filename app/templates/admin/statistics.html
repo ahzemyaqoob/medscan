@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Statistics{% endblock %}
+{# P16, wireframe W7 (Figure 4.12), US-26. Aggregated numbers only (D21): no patient, image, AI class, diagnosis or
+   notes. Every chart has the same numbers as a table, so nothing depends on seeing the chart (WCAG 1.1.1, 1.4.1);
+   Chart.js only draws them. Chart data is passed in data-attributes because the Content-Security-Policy
+   allows no inline script (SC-10). #}
+{% macro chart_panel(id, title, sub, rows, kind, palette=none, unit="cases") %}
+  {% set labels = rows|map("first")|list %}{% set values = rows|map("last")|list %}
+  <section class="panel chart-panel" aria-labelledby="{{ id }}-title">
+    <h2 class="panel-title" id="{{ id }}-title">{{ title }}</h2>
+    <p class="panel-sub">{{ sub }}</p>
+    <div class="chart chart-{{ kind }}">
+      <canvas id="{{ id }}" role="img" aria-label="{{ title }}. {{ sub }} The same numbers are in the table below the chart."
+              data-chart='{{ {"labels": labels, "values": values, "kind": kind, "palette": palette, "unit": unit}|tojson }}'>
+        {{ title }}: the numbers are in the table below.
+      </canvas>
+    </div>
+    <details class="chart-table" data-chart-table>
+      <summary>Show the numbers as a table</summary>
+      <table class="table table-ms table-compact">
+        <caption class="visually-hidden">{{ title }}</caption>
+        <thead><tr><th scope="col">{{ "Day" if kind == "column" else "Group" }}</th><th scope="col" class="num">Cases</th></tr></thead>
+        <tbody>{% for l, v in rows %}<tr><th scope="row">{{ l }}</th><td class="num">{{ v }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </details>
+  </section>
+{% endmacro %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Statistics</h1>
+    <p class="lead-line">How the service is used and how fast results arrive. Only totals are shown, never a patient, an image or a diagnosis.</p>
+  </div>
+  <nav class="segmented" aria-label="Period of the cases-per-day chart">
+    {% for d in choices %}<a href="{{ url_for('admin.statistics', days=d) }}" {% if d == s.days %}aria-current="page"{% endif %}>{{ d }} days</a>{% endfor %}
+  </nav>
+</div>
+
+<section class="stat-row" aria-label="Key figures">
+  <div class="stat-tile">
+    <p class="stat-value num">{{ s.total }}</p>
+    <p class="stat-label">cases submitted</p>
+    <p class="stat-sub">since the service started</p>
+  </div>
+  <div class="stat-tile">
+    <p class="stat-value num">{{ s.open }}</p>
+    <p class="stat-label">open now</p>
+    <p class="stat-sub">waiting for or under review{% if s.overdue %}; <strong class="stat-warn">{{ s.overdue }} overdue</strong> ({{ s.overdue_hours }} h or more){% else %}; none overdue{% endif %}</p>
+  </div>
+  <div class="stat-tile">
+    <p class="stat-value num">{{ s.turnaround.mean|duration }}</p>
+    <p class="stat-label">average turnaround</p>
+    <p class="stat-sub">{% if s.turnaround.n %}upload to result; typical case {{ s.turnaround.median|duration }}; {{ s.turnaround.n }} completed{% else %}no completed case yet{% endif %}</p>
+  </div>
+  <div class="stat-tile">
+    <p class="stat-value num">{% if s.agreement.n %}{{ s.agreement.percent }} %{% else %}–{% endif %}</p>
+    <p class="stat-label">AI–doctor agreement</p>
+    <p class="stat-sub">{% if s.agreement.n %}doctor confirmed the AI class in {{ s.agreement.agree }} of {{ s.agreement.n }} reviewed cases{% else %}no reviewed case with an AI result yet{% endif %}</p>
+  </div>
+</section>
+
+<div class="chart-grid">
+  {{ chart_panel("chart-day", "Cases submitted per day", "The last " ~ s.days ~ " days, today included.",
+                 s.per_day, "column") }}
+  {{ chart_panel("chart-urgency", "Open cases by urgency", "Cases waiting for or under review now.",
+                 s.by_urgency, "bar", ["high", "medium", "low"]) }}
+  {{ chart_panel("chart-status", "Cases by status", "All cases, whatever their age.",
+                 s.by_status, "bar") }}
+</div>
+
+<p class="stat-note">The agreement rate counts completed cases where the AI produced a result; it is rounded down, so 99.6 % shows as 99 %.
+  Turnaround is the time from upload to the doctor's signed result. The AI class is not counted here on purpose: in a small clinic
+  a single case would be recognisable.</p>
+{% endblock %}
+
+{% block scripts %}
+{# Chart.js: fixed version, Subresource Integrity (hash computed from the official npm package, D73/D114) #}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js"
+        integrity="sha384-Emf5ZVIUiarAdhkgtqK+5/Z5qIvM6QoVrS+qAVtfyZVuD5lIHrac0me485+Antp0" crossorigin="anonymous"></script>
+{% endblock %}

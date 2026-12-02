@@ -1,0 +1,4 @@
+model_A,model_B,only_A_correct,only_B_correct,both_correct,both_wrong,p_value,p_bonferroni,significant_at_0.05
+ResNet-50,EfficientNet-B0,77,80,1348,149,0.8732481392970025,1.0,False
+ResNet-50,ConvNeXt-Tiny,50,75,1375,154,0.03140933356669998,0.09422800070009996,False
+EfficientNet-B0,ConvNeXt-Tiny,53,75,1375,151,0.06300878260833392,0.18902634782500177,False

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+{# P05 #}
+<div class="page-head">
+  <div>
+    <h1>Profile and password</h1>
+    <p class="lead-line">Keep your name up to date and change your password.</p>
+  </div>
+</div>
+<div class="profile-grid">
+  <section class="panel" aria-labelledby="details-title">
+    <h2 class="panel-title" id="details-title">Your details</h2>
+    <p class="panel-sub">The role{% if current_user.role == 'doctor' %} and the verified licence number{% endif %} cannot be changed.</p>
+    <dl class="facts">
+      <dt>E-mail</dt><dd>{{ current_user.email }}</dd>
+      <dt>Role</dt><dd>{{ {'patient': 'Patient', 'doctor': 'Doctor', 'admin': 'Administrator'}[current_user.role] }}</dd>
+      {% if current_user.licence_number %}<dt>Licence number</dt><dd class="num">{{ current_user.licence_number }}</dd>{% endif %}
+    </dl>
+    <form method="post" novalidate>
+      {{ profile_form.hidden_tag() }}
+      {{ field(profile_form.full_name, autocomplete="name") }}
+      {{ profile_form.submit_profile(class="btn btn-primary") }}
+    </form>
+  </section>
+  <section class="panel" aria-labelledby="password-title">
+    <h2 class="panel-title" id="password-title">Change password</h2>
+    <p class="panel-sub">You stay logged in here; all your other devices are logged out.</p>
+    <form method="post" novalidate>
+      {{ password_form.hidden_tag() }}
+      {{ field(password_form.current_password, autocomplete="current-password") }}
+      {{ field(password_form.new_password, "At least 8 characters.", autocomplete="new-password") }}
+      {{ field(password_form.confirm, autocomplete="new-password") }}
+      {{ password_form.submit_password(class="btn btn-primary") }}
+    </form>
+  </section>
+  {% if current_user.role == 'patient' %}
+  <section class="panel panel-danger profile-wide" aria-labelledby="delete-title">
+    <h2 class="panel-title" id="delete-title">Delete my account</h2>
+    <p class="panel-sub">This erases your account and <strong>all your cases</strong>: the X-ray images, the doctor's results
+      and the PDF reports. It cannot be undone. Cases that a doctor has not finished are withdrawn without a result.</p>
+    <button type="button" class="btn btn-danger" id="delete-open" data-bs-toggle="modal" data-bs-target="#delete-dialog">Delete my account</button>
+  </section>
+  {% endif %}
+</div>
+{# The password is asked inside the dialog (D118). A wrong password brings the page back with the dialog open and
+   the message under the field; medscan.js opens it again because of data-show-on-load. #}
+{% if current_user.role == 'patient' %}
+<div class="modal fade confirm-dialog" id="delete-dialog" tabindex="-1" aria-labelledby="delete-dialog-title"
+     aria-describedby="delete-dialog-text" aria-hidden="true"{% if delete_form.password.errors %} data-show-on-load{% endif %}>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" action="{{ url_for('auth.delete_account') }}" novalidate data-delete-form data-submit-once>
+        <div class="modal-header">
+          <h2 class="modal-title" id="delete-dialog-title">Delete your account?</h2>
+        </div>
+        <div class="modal-body">
+          <p id="delete-dialog-text">Your account and every case, X-ray and report will be deleted for good.
+            This cannot be undone. Enter your password to confirm that it is you.</p>
+          {{ delete_form.hidden_tag() }}
+          {{ field(delete_form.password, autocomplete="current-password") }}
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-quiet" data-bs-dismiss="modal" id="delete-back">Keep my account</button>
+          {{ delete_form.submit_delete(class="btn btn-danger") }}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

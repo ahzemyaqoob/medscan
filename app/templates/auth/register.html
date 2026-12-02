@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, flash_messages %}
+{% block title %}{{ "Register as a doctor" if doctor else "Create an account" }}{% endblock %}
+{% block flashes %}{% endblock %}
+{% block content %}
+{# P03 (patient) and P04 (doctor) #}
+<div class="form-column">
+  {{ flash_messages() }}
+  <h1>{{ "Register as a doctor" if doctor else "Create a patient account" }}</h1>
+  {% if doctor %}
+    <p class="intro">Your account stays <strong>pending</strong> until the administrator has checked your licence number.
+      Only verified doctors can see patient data.</p>
+  {% else %}
+    <p class="intro">You can upload your first X-ray straight after registering.</p>
+  {% endif %}
+  <div class="panel">
+    <form method="post" novalidate data-submit-once>
+      {{ form.hidden_tag() }}
+      {{ field(form.full_name, autocomplete="name") }}
+      {{ field(form.email, "MedScan sends notices to this address, for example when a result is ready.", autocomplete="email") }}
+      {% if doctor %}{{ field(form.licence_number, "Checked by the administrator in the national register.") }}{% endif %}
+      {{ field(form.password, "At least 8 characters.", autocomplete="new-password") }}
+      {{ field(form.confirm, autocomplete="new-password") }}
+      {{ form.submit(class="btn btn-primary w-100") }}
+    </form>
+    <div class="form-links">
+      <p>Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+      {% if doctor %}
+        <p>Not a doctor? <a href="{{ url_for('auth.register') }}">Create a patient account</a></p>
+      {% else %}
+        <p>Are you a doctor? <a href="{{ url_for('auth.register_doctor') }}">Register as a doctor</a></p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

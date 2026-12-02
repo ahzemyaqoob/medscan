@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_macros.html" import overdue_flag, urgency_badge, urgency_level %}
+{% block title %}Review queue{% endblock %}
+{% block content %}
+{# P10, wireframe W4 (Figure 4.9), US-13, US-14, US-15, US-22.
+   Case numbers only, no patient names (D53). Urgency and AI output are for doctors only (D27). #}
+<div class="page-head">
+  <div>
+    <h1>Review queue</h1>
+    <p class="lead-line">Most urgent first; at the same urgency, the case that has waited longest comes first.
+      The urgency comes from the AI pre-screening and is a suggestion for the order of work, not a diagnosis.</p>
+  </div>
+</div>
+
+{% if overdue_n %}
+  <div class="alert alert-warning" role="status">
+    <strong>{{ overdue_n }} {{ "case is" if overdue_n == 1 else "cases are" }} overdue.</strong>
+    {{ "It has" if overdue_n == 1 else "They have" }} been waiting {{ overdue_hours }} hours or more since the upload and {{ "is" if overdue_n == 1 else "are" }} marked <em>Overdue</em> below.
+  </div>
+{% endif %}
+
+<div class="queue-bar">
+  <nav class="segmented" aria-label="Show cases">
+    {% for key, label, n in [("all", "All", counts.waiting + counts.review), ("waiting", "Waiting", counts.waiting), ("review", "Under review", counts.review)] %}
+      <a href="{{ url_for('doctor.queue', show=key) }}" {% if show == key %}aria-current="page"{% endif %}>{{ label }} <span class="count">{{ n }}</span></a>
+    {% endfor %}
+  </nav>
+</div>
+
+{% if cases %}
+  <div class="panel panel-flush">
+    <table class="table table-ms table-wide queue-table">
+      <caption class="visually-hidden">Cases in the review queue, most urgent first</caption>
+      <thead><tr><th scope="col">Urgency</th><th scope="col">Case</th><th scope="col">Waiting</th>
+        <th scope="col">AI suggestion (reason)</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+      <tbody>
+      {% for c in cases %}
+        {% set mine = c.assigned_doctor_id == current_user.id %}
+        <tr>
+          <td data-label="Urgency">{{ urgency_badge(c) }}</td>
+          <td class="cell-strong num" data-label="Case">#{{ c.id }}</td>
+          <td class="num" data-label="Waiting"><span class="val">{{ c.submitted_at|waited }}{% if c is overdue %} {{ overdue_flag(c) }}{% endif %}</span></td>
+          <td data-label="AI suggestion">{% if c.status == 'ai_failed' or (c.status == 'under_review' and not c.prediction) %}<span class="text-muted">AI not available</span>{% else %}{{ c.urgency_reason|replace(' %', ' %') }}{% endif %}</td>
+          <td data-label="Status">
+            {% if c.status == 'under_review' %}
+              {% if mine %}<span class="status status-progress">Under review by you</span>
+              {% else %}<span class="status status-neutral">Under review by Dr {{ c.assigned_doctor.full_name }}</span>{% endif %}
+            {% else %}<span class="status status-waiting">Waiting</span>{% endif %}
+          </td>
+          <td class="actions">
+            {% if c.status == 'under_review' %}
+              <a class="btn btn-sm {{ 'btn-primary' if mine else 'btn-quiet' }}" href="{{ url_for('doctor.case', case_id=c.id) }}"
+                 aria-label="{{ 'Continue review of' if mine else 'View' }} case #{{ c.id }}">{{ 'Continue review' if mine else 'View' }}</a>
+            {% else %}
+              <a class="btn btn-sm btn-link" href="{{ url_for('doctor.case', case_id=c.id) }}" aria-label="View case #{{ c.id }}">View</a>
+              <form method="post" action="{{ url_for('doctor.start', case_id=c.id) }}" data-submit-once>
+                {{ form.hidden_tag() }}<button class="btn btn-sm btn-primary" type="submit" aria-label="Start review of case #{{ c.id }}">Start review</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty">
+    <h2>{{ "Nothing is waiting" if show != "review" else "No case is under review" }}</h2>
+    <p>New X-rays appear here as soon as the AI pre-screening has finished. Completed reviews are under
+      <a href="{{ url_for('doctor.completed') }}">Completed</a>.</p>
+  </div>
+{% endif %}
+
+{# Table 3.4 in words, so a new doctor can see why a case is where it is (NFR-14). Native <details>: no script needed. #}
+{% set pct = (threshold * 100)|int %}
+<details class="urgency-key panel">
+  <summary>How is the urgency decided?</summary>
+  <dl>
+    <dt>{{ urgency_level('high') }}</dt><dd>COVID-19, bacterial or viral pneumonia suggested with a confidence of {{ pct }} % or more.</dd>
+    <dt>{{ urgency_level('medium') }}</dt><dd>Emphysema, any suggestion below {{ pct }} % (uncertain), or the AI pre-screening was not available. An uncertain result is never treated as normal.</dd>
+    <dt>{{ urgency_level('low') }}</dt><dd>Normal suggested with a confidence of {{ pct }} % or more. Every case is still reviewed by a doctor.</dd>
+  </dl>
+  <p class="text-muted small mb-0 mt-3">Only the order of work is suggested here. The doctor's review decides the diagnosis.</p>
+</details>
+{% endblock %}

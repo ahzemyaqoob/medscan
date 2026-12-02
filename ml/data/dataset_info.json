@@ -1,0 +1,42 @@
+{
+  "dataset": "minhnhat232/dataset-covid-bacterial-viral-normal-emphysema",
+  "classes": [
+    "Bacterial Pneumonia",
+    "COVID-19",
+    "Emphysema",
+    "Normal",
+    "Viral Pneumonia"
+  ],
+  "images_found": 11725,
+  "images_final": 11724,
+  "removed_unreadable": 0,
+  "removed_unlabelled": 0,
+  "removed_exact_duplicates": 1,
+  "removed_label_conflicts": 0,
+  "near_duplicate_groups": 2088,
+  "cross_class_near_duplicate_groups": 32,
+  "class_counts": {
+    "Bacterial Pneumonia": 3001,
+    "COVID-19": 1281,
+    "Emphysema": 2516,
+    "Normal": 3270,
+    "Viral Pneumonia": 1656
+  },
+  "imbalance_ratio": 2.553,
+  "split_counts": {
+    "train": 8334,
+    "val": 1736,
+    "test": 1654
+  },
+  "split_method": "own stratified, duplicate-aware split 70/15/15 (seed 42)",
+  "data_source": "kaggle (Dataset_5_Class_Original only)",
+  "near_duplicate_groups_across_original_splits": 1277,
+  "had_original_split_folders": [
+    "test",
+    "train",
+    "val"
+  ],
+  "preprocessing": "8-bit grayscale, resized to 224x224 (bicubic)",
+  "seed": 42,
+  "created": "2026-10-21 09:06"
+}

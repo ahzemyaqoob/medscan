@@ -1,0 +1,51 @@
+rel_path,true,colab_pred,local_pred,local_conf,same_prediction,max_prob_difference,time_ms
+viral_pneumonia/898edec621bfbda63943.png,Viral Pneumonia,Viral Pneumonia,Viral Pneumonia,0.9157724976539612,True,4.226696877218661e-08,110.2
+normal/9069bda68a15614089ba.png,Normal,Normal,Normal,0.9954095482826233,True,3.3525798470712687e-08,101.1
+emphysema/aebe8cbc2ba49039fa49.png,Emphysema,Emphysema,Emphysema,0.9982420206069946,True,1.78383370297297e-08,86.1
+bacterial_pneumonia/8699dd080472284fbcf2.png,Bacterial Pneumonia,Bacterial Pneumonia,Bacterial Pneumonia,0.6406660676002502,True,1.5266322578311176e-07,98.9
+emphysema/d31ffe15f3e5304553c2.png,Emphysema,Emphysema,Emphysema,0.9987919926643372,True,1.4621771637912673e-07,121.1
+emphysema/77c7717c6acbd0e2909e.png,Emphysema,Emphysema,Emphysema,0.9993963241577148,True,6.646210470862002e-09,109.2
+emphysema/9a1e06a1be1a89cd8088.png,Emphysema,Emphysema,Emphysema,0.9160735011100769,True,4.112515628040825e-08,88.4
+covid19/1aea60684eef5e9f21ee.png,COVID-19,COVID-19,COVID-19,0.9930781722068787,True,3.0101828363271466e-08,87.8
+bacterial_pneumonia/a9dd53d3488e9f211f8d.png,Bacterial Pneumonia,Bacterial Pneumonia,Bacterial Pneumonia,0.7596926689147949,True,1.844115653515388e-07,90.3
+bacterial_pneumonia/0fbd44c1c42f636df0d5.png,Bacterial Pneumonia,Viral Pneumonia,Viral Pneumonia,0.9159932136535645,True,4.0788132427138635e-08,109.7
+emphysema/9bb8d79fc2dde27a514b.png,Emphysema,Emphysema,Emphysema,0.9961189031600952,True,1.153836837186617e-08,136.0
+bacterial_pneumonia/df28b68b76f08b156b12.png,Bacterial Pneumonia,Viral Pneumonia,Viral Pneumonia,0.9136918187141418,True,3.297614814545824e-08,244.5
+normal/d5794ea4eae77f8efd6f.png,Normal,Normal,Normal,0.9697350859642029,True,3.270979596209367e-08,91.4
+bacterial_pneumonia/9768a6693874d9f615d6.png,Bacterial Pneumonia,Viral Pneumonia,Viral Pneumonia,0.8832627534866333,True,1.2671362370486605e-07,80.1
+normal/ec44eb142f4c3b2b07d0.png,Normal,Normal,Normal,0.9677064418792725,True,5.23568066679303e-08,80.7
+emphysema/8f06792955f4e49b1765.png,Emphysema,Emphysema,Emphysema,0.9974262118339539,True,5.91738437139e-08,80.6
+normal/10ec5fc7a1447e8c82e1.png,Normal,Normal,Normal,0.9995546936988831,True,1.3739626103514979e-08,79.3
+emphysema/f49ce6c36e569d4ed37f.png,Emphysema,Emphysema,Emphysema,0.8187180161476135,True,2.719443474852312e-07,70.8
+viral_pneumonia/aeca43345a3f21ebe46d.png,Viral Pneumonia,Normal,Normal,0.5441686511039734,True,1.0662635889779892e-06,71.7
+emphysema/a64051c4ccf8b6e39e55.png,Emphysema,Emphysema,Emphysema,0.9997034668922424,True,6.602792435028704e-08,69.6
+normal/f9c5103a212a27da03e5.png,Normal,Normal,Normal,0.9996594190597534,True,8.924559424805523e-09,67.0
+bacterial_pneumonia/a635bd463a9b239af50a.png,Bacterial Pneumonia,Bacterial Pneumonia,Bacterial Pneumonia,0.829571008682251,True,2.738190638951199e-07,69.8
+emphysema/c8136f66db1ca63ba40c.png,Emphysema,Emphysema,Emphysema,0.9973201155662537,True,3.948982918444699e-08,72.6
+bacterial_pneumonia/3e10f8ac1bba58b44397.png,Bacterial Pneumonia,Bacterial Pneumonia,Bacterial Pneumonia,0.9084503650665283,True,2.0050377191882518e-07,70.4
+emphysema/1176c4091c729410f298.png,Emphysema,Emphysema,Emphysema,0.9988803267478943,True,2.0408012724182356e-08,70.1
+covid19/2231fe2b6256deb53a94.png,COVID-19,COVID-19,COVID-19,0.9993188381195068,True,6.3035943687062e-08,71.9
+normal/813aa875a539c2e8dc56.png,Normal,Normal,Normal,0.999728262424469,True,2.2211098960056574e-08,70.5
+bacterial_pneumonia/e297184318af7b59c519.png,Bacterial Pneumonia,Bacterial Pneumonia,Bacterial Pneumonia,0.9895036220550537,True,3.993402332078122e-08,72.5
+bacterial_pneumonia/2cfc34c4a8968b447dca.png,Bacterial Pneumonia,Bacterial Pneumonia,Bacterial Pneumonia,0.9433472752571106,True,5.088804944097802e-08,73.2
+covid19/168caf497c9fc7cb3675.png,COVID-19,COVID-19,COVID-19,0.9973280429840088,True,6.706033683911983e-08,72.0
+bacterial_pneumonia/0a101d3c60352fa48a77.png,Bacterial Pneumonia,Bacterial Pneumonia,Bacterial Pneumonia,0.9873049855232239,True,8.315306232464792e-08,72.3
+viral_pneumonia/e0ea6fca8af9a6d2eb3b.png,Viral Pneumonia,Bacterial Pneumonia,Bacterial Pneumonia,0.7017198801040649,True,8.186075151073169e-09,69.4
+bacterial_pneumonia/2fb13e4e57281dbfc75d.png,Bacterial Pneumonia,Viral Pneumonia,Viral Pneumonia,0.7145907878875732,True,1.9690070451883201e-07,71.2
+emphysema/cec5456f3aff8e97c69a.png,Emphysema,Emphysema,Emphysema,0.9897429347038269,True,3.975133033851108e-08,69.5
+bacterial_pneumonia/c204d7c2bc831e157cb3.png,Bacterial Pneumonia,Bacterial Pneumonia,Bacterial Pneumonia,0.944076418876648,True,9.245106835642503e-08,68.3
+emphysema/c8437ef022165be250ca.png,Emphysema,Emphysema,Emphysema,0.9982847571372986,True,8.609509238866053e-08,72.6
+viral_pneumonia/83ea74ff7fedba81c1b5.png,Viral Pneumonia,Viral Pneumonia,Viral Pneumonia,0.7896009087562561,True,3.991535027503268e-08,74.8
+covid19/39d969db70d07125c5b3.png,COVID-19,COVID-19,COVID-19,0.9946133494377136,True,2.9308897420143865e-08,71.3
+bacterial_pneumonia/28cfbb548ee60f9cf974.png,Bacterial Pneumonia,Viral Pneumonia,Viral Pneumonia,0.831325113773346,True,1.3539859577971214e-07,72.0
+emphysema/032af7db320c36bc54ef.png,Emphysema,Emphysema,Emphysema,0.9928361773490906,True,1.4256236635645791e-08,72.0
+bacterial_pneumonia/d6f9eacc256f61b7cd59.png,Bacterial Pneumonia,Bacterial Pneumonia,Bacterial Pneumonia,0.9413016438484192,True,3.130402039669411e-08,68.4
+normal/9f5d9bb3bdc092d0c1e2.png,Normal,Normal,Normal,0.9994850158691406,True,7.51219375594303e-09,72.9
+viral_pneumonia/59c756a8ee3a963293f5.png,Viral Pneumonia,Viral Pneumonia,Viral Pneumonia,0.8322668075561523,True,3.5668320508275286e-07,72.7
+normal/81958dfb9032e91bec66.png,Normal,Normal,Normal,0.9933798313140869,True,7.652196110097265e-08,73.2
+emphysema/3e114385b95de652ead9.png,Emphysema,Emphysema,Emphysema,0.981960654258728,True,1.8835498851593746e-08,71.3
+normal/98458a8f0178ccf383eb.png,Normal,Normal,Normal,0.9991400241851807,True,2.8756044101463374e-08,71.5
+normal/9abeec9f7b56e4404cb7.png,Normal,Normal,Normal,0.9963866472244263,True,1.0338025102640813e-08,71.5
+bacterial_pneumonia/849936e785d4c0a644bd.png,Bacterial Pneumonia,Bacterial Pneumonia,Bacterial Pneumonia,0.7215481400489807,True,4.893435300301618e-07,69.2
+bacterial_pneumonia/c2174407a48a2c3a6db7.png,Bacterial Pneumonia,Viral Pneumonia,Viral Pneumonia,0.6580777764320374,True,5.551011275639617e-07,67.9
+bacterial_pneumonia/e15aa0a8fe631d9c5550.png,Bacterial Pneumonia,Bacterial Pneumonia,Bacterial Pneumonia,0.5051246285438538,True,1.217084706350846e-07,69.1

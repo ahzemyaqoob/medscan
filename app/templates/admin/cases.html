@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Cases{% endblock %}
+{% block content %}
+{# P15, US-25 (D7, D21): a technical list only. No patient identity, no image, no AI output, no urgency,
+   no diagnosis. Its purpose: return a case that is stuck with an unavailable doctor to the queue (R4). #}
+<div class="page-head">
+  <div>
+    <h1>Cases</h1>
+    <p class="lead-line">Technical overview for releasing stuck cases. Medical content and patient names are not shown here.</p>
+  </div>
+</div>
+
+<div class="ai-status {{ 'ai-ready' if ai_status.ready else 'ai-off' }}" role="status">
+  <strong>AI pre-screening:</strong> {{ "ready" if ai_status.ready else "not available" }} – {{ ai_status.text }}
+  {% if not ai_status.ready %}<span class="d-block small">New cases still reach the doctors, marked "AI not available". Ask the server operator to run <code>flask model-info</code>.</span>{% endif %}
+</div>
+
+<div class="queue-bar">
+  <nav class="segmented" aria-label="Show cases">
+    <a href="{{ url_for('admin.case_list') }}" {% if show == 'open' %}aria-current="page"{% endif %}>Open</a>
+    <a href="{{ url_for('admin.case_list', show='all') }}" {% if show == 'all' %}aria-current="page"{% endif %}>All</a>
+  </nav>
+</div>
+
+{% if cases %}
+  <div class="panel panel-flush">
+    <table class="table table-ms table-wide">
+      <caption class="visually-hidden">Cases (technical view)</caption>
+      <thead><tr><th scope="col">Case</th><th scope="col">Status</th><th scope="col">Assigned doctor</th>
+        <th scope="col">Submitted</th><th scope="col">Waiting</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+      <tbody>
+      {% for c in cases %}
+        <tr>
+          <td class="cell-strong num" data-label="Case">#{{ c.id }}</td>
+          <td data-label="Status">{{ labels[c.status] }}</td>
+          <td data-label="Assigned doctor">{{ "Dr " ~ c.assigned_doctor.full_name if c.assigned_doctor else "–" }}{% if c.assigned_doctor and c.assigned_doctor.status != 'active' %} <span class="status status-bad">{{ c.assigned_doctor.status|capitalize }}</span>{% endif %}</td>
+          <td class="num" data-label="Submitted">{{ c.submitted_at|localtime }}</td>
+          <td class="num" data-label="Waiting">{% if c.status in ('completed', 'cancelled') %}–{% else %}{{ c.submitted_at|waited }}{% endif %}</td>
+          <td class="actions">
+            {% if c.status == 'under_review' %}
+              <form method="post" action="{{ url_for('admin.release_case', case_id=c.id) }}"
+                    data-confirm-title="Release case #{{ c.id }}?" data-confirm-ok="Release case"
+                    data-confirm="The case returns to the review queue. Dr {{ c.assigned_doctor.full_name }} will no longer be assigned to it.">
+                {{ form.hidden_tag() }}<button class="btn btn-sm btn-quiet" type="submit">Release</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty">
+    <h2>{{ "No open cases" if show == 'open' else "No cases yet" }}</h2>
+    <p>Cases appear here when patients upload X-rays.</p>
+  </div>
+{% endif %}
+{% endblock %}

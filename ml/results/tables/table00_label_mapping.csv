@@ -1,0 +1,16 @@
+original_folder,label,matched_on,images
+test/Covid-19,COVID-19,Covid-19,128
+test/Emphysema,Emphysema,Emphysema,252
+test/Normal,Normal,Normal,327
+test/Pneumonia-Bacterial,Bacterial Pneumonia,Pneumonia-Bacterial,300
+test/Pneumonia-Viral,Viral Pneumonia,Pneumonia-Viral,165
+train/Covid-19,COVID-19,Covid-19,1024
+train/Emphysema,Emphysema,Emphysema,2013
+train/Normal,Normal,Normal,2617
+train/Pneumonia-Bacterial,Bacterial Pneumonia,Pneumonia-Bacterial,2400
+train/Pneumonia-Viral,Viral Pneumonia,Pneumonia-Viral,1325
+validation/Covid-19,COVID-19,Covid-19,129
+validation/Emphysema,Emphysema,Emphysema,251
+validation/Normal,Normal,Normal,327
+validation/Pneumonia-Bacterial,Bacterial Pneumonia,Pneumonia-Bacterial,301
+validation/Pneumonia-Viral,Viral Pneumonia,Pneumonia-Viral,166
